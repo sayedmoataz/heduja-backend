@@ -21,3 +21,8 @@ Route::get('/profile', [AuthController::class, 'profile'])->middleware('auth:san
 Route::post('/profile/image', [AuthController::class, 'updateProfileImage'])->middleware('auth:sanctum');
 
 Route::post('/update_profile', [AuthController::class, 'updateProfile'])->middleware('auth:sanctum');
+
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
+Route::post('/check-otp', [AuthController::class, 'checkOtp']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);

@@ -3,18 +3,25 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\CheckOtpRequest;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\UpdateProfileImageRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
+use App\Http\Requests\Auth\VerifyEmailRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
+    public function __construct(protected OtpService $otpService) {}
+
     #[OA\Post(
         path: '/register',
         summary: 'Register a new user',
@@ -63,6 +70,12 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $token,
         ], 'تم تسجيل الحساب بنجاح', 201);
+    }
+
+    public function sendOtpForEmail(string $email)
+    {
+        $otp = $this->otpService->generateOtp($email);
+        $this->otpService->sendOtp($email, $otp);
     }
 
     #[OA\Post(
@@ -219,5 +232,128 @@ class AuthController extends Controller
         $user->save();
 
         return $this->sendResponse(new UserResource($user), 'Profile updated successfully');
+    }
+
+    #[OA\Post(
+        path: '/verify-email',
+        summary: 'Verify email using OTP',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email', 'otp'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'sayed@heduja.com'),
+                    new OA\Property(property: 'otp', type: 'string', example: '123456'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Email verified successfully'),
+            new OA\Response(response: 400, description: 'Invalid OTP'),
+        ]
+    )]
+    public function verifyEmail(VerifyEmailRequest $request)
+    {
+        if ($this->otpService->verifyOtp($request->email, $request->otp)) {
+            $user = User::where('email', $request->email)->first();
+            if ($user) {
+                // $user->email_verified_at = now(); // If we were tracking verification
+                // $user->save();
+                $this->otpService->deleteOtp($request->email, $request->otp);
+
+                return $this->sendResponse([], 'Email verified successfully');
+            }
+        }
+
+        return $this->sendError('Invalid or expired OTP');
+    }
+
+    #[OA\Post(
+        path: '/check-otp',
+        summary: 'Check if OTP is valid',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email', 'otp'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'sayed@heduja.com'),
+                    new OA\Property(property: 'otp', type: 'string', example: '123456'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'OTP is valid'),
+            new OA\Response(response: 400, description: 'Invalid OTP'),
+        ]
+    )]
+    public function checkOtp(CheckOtpRequest $request)
+    {
+        if ($this->otpService->verifyOtp($request->email, $request->otp)) {
+            return $this->sendResponse([], 'OTP is valid');
+        }
+
+        return $this->sendError('Invalid or expired OTP');
+    }
+
+    #[OA\Post(
+        path: '/forgot-password',
+        summary: 'Send OTP for password reset',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'sayed@heduja.com'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'OTP sent successfully'),
+        ]
+    )]
+    public function forgotPassword(ForgotPasswordRequest $request)
+    {
+        $code = $this->otpService->generateOtp($request->email);
+        $this->otpService->sendOtp($request->email, $code);
+
+        return $this->sendResponse([], 'OTP sent successfully');
+    }
+
+    #[OA\Post(
+        path: '/reset-password',
+        summary: 'Reset password using OTP',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email', 'otp', 'password', 'password_confirmation'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'sayed@heduja.com'),
+                    new OA\Property(property: 'otp', type: 'string', example: '123456'),
+                    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'newpass123'),
+                    new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', example: 'newpass123'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Password reset successfully'),
+            new OA\Response(response: 400, description: 'Invalid OTP'),
+        ]
+    )]
+    public function resetPassword(ResetPasswordRequest $request)
+    {
+        if ($this->otpService->verifyOtp($request->email, $request->otp)) {
+            $user = User::where('email', $request->email)->first();
+            $user->password = Hash::make($request->password);
+            $user->save();
+            $this->otpService->deleteOtp($request->email, $request->otp);
+
+            return $this->sendResponse([], 'Password reset successfully');
+        }
+
+        return $this->sendError('Invalid or expired OTP');
     }
 }
