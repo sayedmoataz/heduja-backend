@@ -533,6 +533,377 @@
                     }
                 }
             }
+        },
+        "/app-configs": {
+            "get": {
+                "tags": [
+                    "App Configurations"
+                ],
+                "summary": "Get Global App Configurations",
+                "description": "Retrieves all global application configurations (e.g., about us, terms and conditions, social links) in a single API call.",
+                "operationId": "b2c51a2d6a06012c7cb9af322a029c32",
+                "responses": {
+                    "200": {
+                        "description": "Configurations retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Configurations retrieved successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "about_us": {
+                                                    "type": "string",
+                                                    "example": "<p>About us HTML content</p>"
+                                                },
+                                                "terms_conditions": {
+                                                    "type": "string",
+                                                    "example": "<p>Terms HTML content</p>"
+                                                },
+                                                "contact_email": {
+                                                    "type": "string",
+                                                    "example": "support@example.com"
+                                                },
+                                                "social_links": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string",
+                                                                "example": "facebook"
+                                                            },
+                                                            "icon_url": {
+                                                                "type": "string",
+                                                                "example": "https://example.com/icon.png"
+                                                            },
+                                                            "link": {
+                                                                "type": "string",
+                                                                "example": "https://facebook.com/..."
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/banners": {
+            "get": {
+                "tags": [
+                    "General"
+                ],
+                "summary": "Get Home Banners",
+                "description": "Returns a list of active banners for the home screen.",
+                "operationId": "514c45c8ab2300edd36f3db4721b389d",
+                "responses": {
+                    "200": {
+                        "description": "Banners retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Banners retrieved successfully."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "image": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "example": "http://127.0.0.1:8000/storage/banners/image.png"
+                                                    },
+                                                    "link": {
+                                                        "type": "string",
+                                                        "format": "uri",
+                                                        "example": "https://example.com/promo",
+                                                        "nullable": true
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/governorates/{id}/cities": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Get Cities by Governorate",
+                "description": "Returns a list of cities that belong to a specific governorate.",
+                "operationId": "50534e7633e7aacd8276f6838601c4db",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the governorate",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cities retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cities retrieved successfully."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Nasr City"
+                                                    },
+                                                    "governorate_id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/contact-us": {
+            "post": {
+                "tags": [
+                    "General"
+                ],
+                "summary": "Submit a Contact Us Message",
+                "description": "Allows users/guests to submit contact messages. Optionally links the auth token if provided.",
+                "operationId": "bf9c36d8691eadf6daccbada3e578f03",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "subject",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+201012345678",
+                                        "nullable": true
+                                    },
+                                    "subject": {
+                                        "type": "string",
+                                        "example": "App Inquiry"
+                                    },
+                                    "message": {
+                                        "type": "string",
+                                        "example": "I would like to know more about the app."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Message submitted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Your message has been received."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "example": []
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/faqs": {
+            "get": {
+                "tags": [
+                    "General"
+                ],
+                "summary": "Get Frequently Asked Questions",
+                "description": "Returns a list of all active FAQs.",
+                "operationId": "fcbdfc3cecfc76b9f9254b7ba00f4b22",
+                "responses": {
+                    "200": {
+                        "description": "FAQs retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "FAQs retrieved successfully."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "question": {
+                                                        "type": "string",
+                                                        "example": "How to use this app?"
+                                                    },
+                                                    "answer": {
+                                                        "type": "string",
+                                                        "example": "Simply register and login..."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/governorates": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Get All Governorates",
+                "description": "Returns a list of all available governorates in Egypt.",
+                "operationId": "9591e50fa08cca138bec681047a11351",
+                "responses": {
+                    "200": {
+                        "description": "Governorates retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Governorates retrieved successfully."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Cairo"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -577,6 +948,18 @@
         {
             "name": "Categories",
             "description": "Categories"
+        },
+        {
+            "name": "App Configurations",
+            "description": "App Configurations"
+        },
+        {
+            "name": "General",
+            "description": "General"
+        },
+        {
+            "name": "Locations",
+            "description": "Locations"
         }
     ]
 }
